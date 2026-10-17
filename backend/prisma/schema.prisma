@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(uuid())
+  googleId        String   @unique
+  email           String   @unique
+  name            String
+  avatarUrl       String?
+  // After connetcing slack, filled . If Null , not connected
+  slackWebhookUrl String?
+  slackChannel    String?
+  createdAt       DateTime @default(now())
+  emails          Email[]
+}
+
+enum EmailStatus {
+  SCHEDULED 
+  SENDING  
+  SENT
+  FAILED
+}
+
+model Email {
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  // emails created by one schedule
+  batchId     String
+  sender      String
+  recipient   String
+  subject     String
+  body        String
+  hourlyLimit Int
+  scheduledAt DateTime
+  sentAt      DateTime?
+  status      EmailStatus @default(SCHEDULED)
+  error       String?
+  //ethereal link
+  previewUrl  String?
+  createdAt   DateTime    @default(now())
+
+  @@index([userId, status])
+}
