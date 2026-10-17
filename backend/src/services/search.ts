@@ -3,7 +3,10 @@ import { Email, EmailStatus } from '@prisma/client';
 import { config } from '../config';
 
 const INDEX = 'emails';
-const elastic = new Client({ node: config.elasticsearchUrl });
+const elastic = new Client({
+  node: config.elasticsearchUrl,
+  auth: config.elasticsearchApiKey ? { apiKey: config.elasticsearchApiKey } : undefined,
+});
 
 //creating indexing
 export async function ensureEmailIndex() {

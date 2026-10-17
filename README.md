@@ -265,7 +265,30 @@ Lists refresh every 10 seconds, so you can watch emails move from *Scheduled* to
 
 ---
 
-## 6. Demo checklist
+## 6. Deployment (free tiers)
+
+| Part | Service |
+|---|---|
+| Frontend | **Vercel** — `frontend/vercel.json` forwards `/api/*` to Render, so the browser only talks to the Vercel domain (cookies + OAuth callbacks work on one HTTPS domain, no ngrok) |
+| API + worker | **Render** free web service, with `RUN_WORKER_IN_API=true` (free plan has no separate worker service) |
+| Postgres | **Neon** (free) |
+| Redis | **Redis Cloud** (free 30 MB) |
+| Elasticsearch | **Elastic Cloud** (trial) — `ELASTICSEARCH_URL` + `ELASTICSEARCH_API_KEY` |
+
+**Render settings:** Root directory `backend`, build `npm install && npm run build`, start `npm start`
+(runs `prisma migrate deploy`, then the server). Env vars as in `.env.example`, with
+`FRONTEND_URL=https://<app>.vercel.app` and both OAuth redirect URIs pointing to
+`https://<app>.vercel.app/api/...`.
+
+**Keeping the worker awake:** Render's free plan sleeps after 15 minutes without traffic. A sleeping
+worker can't send scheduled emails on time (they would go out late, when it wakes up). A free uptime
+monitor (e.g. UptimeRobot) calls `https://<render-app>.onrender.com/api/health` every 5 minutes to keep
+the host awake. Scheduling itself is still done only by BullMQ delayed jobs — the monitor just keeps the
+free server from sleeping.
+
+---
+
+## 7. Demo checklist
 1. `docker compose up -d`, start the API, the worker and the frontend.
 2. Log in with Google → dashboard.
 3. Connect Slack from the user menu.

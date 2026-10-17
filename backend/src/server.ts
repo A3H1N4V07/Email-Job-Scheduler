@@ -40,6 +40,11 @@ async function start() {
     console.error('[search] Elasticsearch not reachable, search will not work', err);
   }
 
+  // On free hosting, start the BullMQ worker inside this same process
+  if (config.runWorkerInApi) {
+    await import('./worker');
+  }
+
   app.listen(config.port, () => {
     console.log(`[server] API on http://localhost:${config.port}`);
     console.log(`[server] Queue dashboard on http://localhost:${config.port}/admin/queues`);

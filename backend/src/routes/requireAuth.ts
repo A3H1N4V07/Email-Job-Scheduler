@@ -11,7 +11,7 @@ const STATE_COOKIE = 'oauth_state';
 //Sending user to google consent screen
 router.get('/google', (_req, res) => {
   const state = randomBytes(16).toString('hex');
-  res.cookie(STATE_COOKIE, state, { httpOnly: true, sameSite: 'lax', maxAge: 10 * 60 * 1000 });
+  res.cookie(STATE_COOKIE, state, { httpOnly: true, sameSite: 'lax', secure: config.secureCookies, maxAge: 10 * 60 * 1000 });
 
   const params = new URLSearchParams({
     client_id: config.google.clientId,
@@ -73,6 +73,7 @@ router.get('/google/callback', async (req, res) => {
     res.cookie(auth_cookie, createSessionToken(user.id), {
       httpOnly: true,
       sameSite: 'lax',
+      secure: config.secureCookies,
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
     res.redirect(config.frontendUrl);

@@ -27,13 +27,21 @@ function parseSenders(raw: string): SenderAccount[] {
     });
 }
 
+const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:5173';
+
 export const config = {
   port: number('PORT', 4000),
-  frontendUrl: process.env.FRONTEND_URL ?? 'http://localhost:5173',
+  frontendUrl,
   jwtSecret: required('JWT_SECRET'),
+  // Hosted on HTTPS -> cookies get the Secure flag
+  secureCookies: frontendUrl.startsWith('https://'),
+  // Free hosting has no separate worker service, so the API can run the worker too
+  runWorkerInApi: process.env.RUN_WORKER_IN_API === 'true',
 
   redisUrl: process.env.REDIS_URL ?? 'redis://localhost:6379',
   elasticsearchUrl: process.env.ELASTICSEARCH_URL ?? 'http://localhost:9200',
+  // Needed for Elastic Cloud, empty for local Docker
+  elasticsearchApiKey: process.env.ELASTICSEARCH_API_KEY ?? '',
 
   workerConcurrency: number('WORKER_CONCURRENCY', 5),
   minDelayBetweenSendsMs: number('MIN_DELAY_BETWEEN_SENDS_MS', 2000),
